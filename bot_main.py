@@ -1,4 +1,5 @@
 import asyncio
+from aiohttp import web
 import html
 import math
 import os
@@ -24,7 +25,7 @@ GARANTS = [
     {"role": "🛡 Доверенный гарант №2", "username": ""}  
 ]
 
-bot = Bot(token=BOT_TOKEN)
+bot = Bot(token="9131611187:AAFuZaN9HFWTE92JprejEOdsLE3XlAlhkLE")
 dp = Dispatcher()
 
 # === СПИСКИ ДАННЫХ (ОБНОВЛЕННЫЕ С LOS CHICLETEIRAS) ===
@@ -1441,11 +1442,23 @@ async def reset_search(callback: types.CallbackQuery, state: FSMContext):
     await callback.message.edit_text("📋 <b>Каталог объявлений:</b>", reply_markup=get_catalog_keyboard(page=0, search_query=""), parse_mode="HTML")
 
 
+
+
+async def web_server():
+    app = web.Application()
+    app.router.add_get("/", lambda req: web.Response(text="Bot is running!"))
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 10000))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+
 async def main():
     init_db()
-    print("Бот успешно запущен со всеми обновлениями (Los Chicleteiras, техподдержка и красивый интерфейс)!")
+    # Запускаем веб-сервер для Render и поллинг бота одновременно
+    asyncio.create_task(web_server())
+    print("Бот успешно запущен со всеми обновлениями!")
     await dp.start_polling(bot)
-
 
 if __name__ == "__main__":
     asyncio.run(main())
